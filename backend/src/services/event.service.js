@@ -116,7 +116,7 @@ const updateEvent = async (id, data) => {
         filter,
         { $set: data },
         {
-            new: true,
+            returnDocument: 'after',
             runValidators: true
         }
     );
@@ -146,7 +146,7 @@ const addSeats = async (id, seats) => {
             $inc: { availableSeats: seats }
         },
         {
-            new: true,
+            returnDocument: 'after',
             runValidators: true
         }
     );
@@ -165,7 +165,7 @@ const deleteEvent = async (id) => {
             }
         },
         {
-            new: true
+           returnDocument: 'after'
         }
     );
 };
