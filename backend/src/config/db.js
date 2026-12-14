@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
+
 const User = require('../models/User');
+const Event = require('../models/Event');
 
 const connectDB = async () => {
     if (!process.env.MONGODB_URI) {
@@ -10,7 +12,10 @@ const connectDB = async () => {
         serverSelectionTimeoutMS: 15000
     });
 
-    await User.init();
+    await Promise.all([
+        User.init(),
+        Event.init()
+    ]);
 
     console.log('MongoDB connected successfully');
 };

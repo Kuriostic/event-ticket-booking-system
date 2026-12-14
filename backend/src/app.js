@@ -3,6 +3,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 
 const authRoutes = require('./routes/auth.routes');
+const eventRoutes = require('./routes/event.routes');
+
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -29,6 +31,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/events', eventRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
