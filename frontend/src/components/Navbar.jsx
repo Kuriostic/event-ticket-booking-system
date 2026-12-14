@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, createElement } from 'react';
 
 import {
     Link, NavLink, useNavigate
@@ -9,7 +9,7 @@ import {
     LayoutDashboard, LogOut, Menu, X
 } from 'lucide-react';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function Navbar() {
     const { user, isAdmin, logout } = useAuth();
@@ -39,6 +39,7 @@ export default function Navbar() {
     }
 
     const handleLogout = () => {
+        setMenuOpen(false);
         logout();
         navigate('/login', { replace: true });
     };
@@ -55,7 +56,11 @@ export default function Navbar() {
 
             <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
 
-                <Link to="/events" className="flex items-center gap-3">
+                <Link
+                    to="/events"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3"
+                >
                     <div className="bg-violet-600 p-2.5 rounded-xl">
                         <Ticket size={23} />
                     </div>
@@ -66,12 +71,18 @@ export default function Navbar() {
                 </Link>
 
                 <nav className="hidden lg:flex items-center gap-2">
-                    {links.map(({ to, label, icon: Icon }) => (
-                        <NavLink key={to} to={to} className={linkClass}>
-                            <Icon size={18} />
+
+                    {links.map(({ to, label, icon }) => (
+                        <NavLink
+                            key={to}
+                            to={to}
+                            className={linkClass}
+                        >
+                            {createElement(icon, { size: 18 })}
                             {label}
                         </NavLink>
                     ))}
+
                 </nav>
 
                 <div className="hidden lg:flex items-center gap-4">
@@ -95,6 +106,7 @@ export default function Navbar() {
                     </div>
 
                     <button
+                        type="button"
                         onClick={handleLogout}
                         aria-label="Sign out"
                         title="Sign out"
@@ -106,7 +118,8 @@ export default function Navbar() {
                 </div>
 
                 <button
-                    onClick={() => setMenuOpen(!menuOpen)}
+                    type="button"
+                    onClick={() => setMenuOpen(previous => !previous)}
                     aria-label="Toggle navigation"
                     aria-expanded={menuOpen}
                     className="lg:hidden p-2"
@@ -119,19 +132,20 @@ export default function Navbar() {
             {menuOpen && (
                 <nav className="lg:hidden border-t border-slate-800 p-4 space-y-2">
 
-                    {links.map(({ to, label, icon: Icon }) => (
+                    {links.map(({ to, label, icon }) => (
                         <NavLink
                             key={to}
                             to={to}
                             className={linkClass}
                             onClick={() => setMenuOpen(false)}
                         >
-                            <Icon size={18} />
+                            {createElement(icon, { size: 18 })}
                             {label}
                         </NavLink>
                     ))}
 
                     <button
+                        type="button"
                         onClick={handleLogout}
                         className="flex items-center gap-3 text-red-400 p-4 w-full"
                     >

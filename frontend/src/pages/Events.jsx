@@ -22,14 +22,14 @@ import api, {
     getErrorMessage
 } from '../api/axios';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
 
-import EventFilters, {
-    emptyFilters
-} from '../components/EventFilters';
+import EventFilters from '../components/EventFilters';
+
+import { emptyFilters } from '../utils/eventFilters';
 
 export default function Events() {
     const { user } = useAuth();

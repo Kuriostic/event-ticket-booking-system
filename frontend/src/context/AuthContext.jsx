@@ -1,6 +1,4 @@
 import {
-    createContext,
-    useContext,
     useState,
     useEffect
 } from 'react';
@@ -9,59 +7,69 @@ import api, {
     setAccessToken
 } from '../api/axios';
 
-const AuthContext = createContext(null);
-
+import { AuthContext } from './authContextBase.js';
 export function AuthProvider({ children }) {
+
     const [user, setUser] = useState(null);
 
-    const login = async (credentials) => {
+    const login = async credentials => {
+
         const response = await api.post(
             '/auth/login',
             credentials
         );
 
-        const { token, user } = response.data;
+        const {
+            token,
+            user: authenticatedUser
+        } = response.data;
 
         setAccessToken(token);
-        setUser(user);
+        setUser(authenticatedUser);
 
-        return user;
+        return authenticatedUser;
     };
 
-    const register = async (details) => {
+    const register = async credentials => {
+
         const response = await api.post(
             '/auth/register',
-            details
+            credentials
         );
 
         return response.data;
     };
 
     const logout = () => {
+
         setAccessToken(null);
         setUser(null);
     };
 
     useEffect(() => {
-        const handleExpiration = () => {
+
+        const handleExpired = () => {
             setAccessToken(null);
             setUser(null);
         };
 
         window.addEventListener(
             'auth:expired',
-            handleExpiration
+            handleExpired
         );
 
         return () => {
+
             window.removeEventListener(
                 'auth:expired',
-                handleExpiration
+                handleExpired
             );
         };
+
     }, []);
 
     return (
+
         <AuthContext.Provider
             value={{
                 user,
@@ -72,19 +80,10 @@ export function AuthProvider({ children }) {
                 isAdmin: user?.role === 'admin'
             }}
         >
+
             {children}
+
         </AuthContext.Provider>
+
     );
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error(
-            'useAuth must be used inside AuthProvider'
-        );
-    }
-
-    return context;
 }

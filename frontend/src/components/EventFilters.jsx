@@ -4,15 +4,6 @@ import {
     RotateCcw
 } from 'lucide-react';
 
-export const emptyFilters = {
-    name: '',
-    venue: '',
-    category: '',
-    minPrice: '',
-    maxPrice: '',
-    startDate: '',
-    endDate: ''
-};
 
 export default function EventFilters({
     filters,
