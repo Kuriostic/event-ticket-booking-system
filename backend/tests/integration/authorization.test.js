@@ -22,15 +22,8 @@ let adminUser;
 
 const app = express();
 
-const authMiddleware =
-    typeof authenticate === 'function'
-        ? authenticate
-        : (req, res, next) => next();
-
-const adminMiddleware =
-    typeof authorize === 'function'
-        ? authorize('admin')
-        : (req, res, next) => next();
+const authMiddleware = authenticate;
+const adminMiddleware = authorize('admin');
 
 app.get('/protected', authMiddleware, (req, res) => {
     res.status(200).json({ success: true });
