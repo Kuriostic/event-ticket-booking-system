@@ -4,6 +4,7 @@ const helmet = require('helmet');
 
 const authRoutes = require('./routes/auth.routes');
 const eventRoutes = require('./routes/event.routes');
+const bookingRoutes = require('./routes/booking.routes');
 
 const errorHandler = require('./middleware/errorHandler');
 
@@ -15,8 +16,18 @@ app.use(helmet());
 
 app.use(cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+
+    methods: [
+        'GET',
+        'POST',
+        'PUT',
+        'DELETE'
+    ],
+
+    allowedHeaders: [
+        'Content-Type',
+        'Authorization'
+    ]
 }));
 
 app.use(express.json({
@@ -31,7 +42,10 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+
 app.use('/api/events', eventRoutes);
+
+app.use('/api/bookings', bookingRoutes);
 
 app.use((req, res) => {
     res.status(404).json({

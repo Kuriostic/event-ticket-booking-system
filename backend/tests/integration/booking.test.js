@@ -1,3 +1,4 @@
+const Booking = require('../../src/models/Booking');
 const {
     describe,
     it,
@@ -80,10 +81,10 @@ describe('Ticket Booking and Cancellation API', () => {
         await mongoose.connect(mongoServer.getUri());
 
         await Promise.all([
-            User.init(),
-            Event.init()
-        ]);
-
+    User.init(),
+    Event.init(),
+    Booking.init()
+]);
         const user = await User.create({
             name: 'First User',
             email: 'first@example.com',

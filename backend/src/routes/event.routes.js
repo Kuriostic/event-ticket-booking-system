@@ -11,6 +11,10 @@ const {
 } = require('../validators/event.validator');
 
 const {
+    bookTicketsSchema
+} = require('../validators/booking.validator');
+
+const {
     validateEventId,
     createEvent,
     getEvents,
@@ -18,6 +22,10 @@ const {
     addSeats,
     deleteEvent
 } = require('../controllers/event.controller');
+
+const {
+    bookTickets
+} = require('../controllers/booking.controller');
 
 const router = express.Router();
 
@@ -55,6 +63,13 @@ router.post(
     validateEventId,
     validate(addSeatsSchema),
     addSeats
+);
+
+router.post(
+    '/:id/book',
+    validateEventId,
+    validate(bookTicketsSchema),
+    bookTickets
 );
 
 module.exports = router;
