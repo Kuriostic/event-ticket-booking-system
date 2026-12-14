@@ -6,7 +6,8 @@
     "test": "node --test",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test:coverage": "node --test --experimental-test-coverage"
+    "test:coverage": "node --test --experimental-test-coverage",
+    "create-admin": "node scripts/createAdmin.js"
   },
   "keywords": [],
   "author": "",

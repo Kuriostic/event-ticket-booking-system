@@ -412,4 +412,154 @@ describe('Ticket Booking and Cancellation API', () => {
 
         assert.equal(updatedEvent.availableSeats, 8);
     });
+        it('should prevent simultaneous duplicate cancellations', async () => {
+        const event = await createEvent(
+            'SEC-001',
+            10,
+            new Date(Date.now() + 86400000)
+        );
+
+        const response = await book(
+            event._id.toString(),
+            userToken,
+            { tickets: 3 }
+        );
+
+        assert.equal(response.status, 201);
+
+        const id = response.body.booking.id;
+
+        const results = await Promise.all([
+            cancel(id, userToken),
+            cancel(id, userToken)
+        ]);
+
+        const statuses = results
+            .map(result => result.status)
+            .sort((a, b) => a - b);
+
+        assert.deepEqual(statuses, [200, 409]);
+
+        const updatedEvent = await Event.findById(event._id);
+
+        assert.equal(updatedEvent.availableSeats, 10);
+        assert.equal(updatedEvent.bookedSeats, 0);
+    });
+
+    it('should rollback seat deduction if booking creation fails', async (t) => {
+        const event = await createEvent(
+            'SEC-002',
+            10,
+            new Date(Date.now() + 86400000)
+        );
+
+        const mock = t.mock.method(
+            Booking,
+            'create',
+            async () => {
+                throw new Error('Simulated booking failure');
+            }
+        );
+
+        try {
+            const response = await book(
+                event._id.toString(),
+                userToken,
+                { tickets: 3 }
+            );
+
+            assert.equal(response.status, 500);
+
+            const updatedEvent = await Event.findById(event._id);
+
+            assert.equal(updatedEvent.availableSeats, 10);
+            assert.equal(updatedEvent.bookedSeats, 0);
+
+            const bookingCount = await Booking.countDocuments({
+                event: event._id
+            });
+
+            assert.equal(bookingCount, 0);
+
+        } finally {
+            mock.mock.restore();
+        }
+    });
+
+    it('should preserve the original booking price after an event price update', async () => {
+        const event = await createEvent(
+            'SEC-003',
+            10,
+            new Date(Date.now() + 86400000)
+        );
+
+        const response = await book(
+            event._id.toString(),
+            userToken,
+            { tickets: 2 }
+        );
+
+        assert.equal(response.status, 201);
+
+        const updateResponse = await request(app)
+            .put(`/api/events/${event._id}`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({ price: 900 });
+
+        assert.equal(updateResponse.status, 200);
+
+        const booking = await Booking.findById(
+            response.body.booking.id
+        );
+
+        assert.equal(booking.ticketPrice, 500);
+        assert.equal(booking.totalPrice, 1000);
+    });
+
+    it('should prevent booking a deleted event', async () => {
+        const event = await createEvent(
+            'SEC-004',
+            10,
+            new Date(Date.now() + 86400000)
+        );
+
+        const deletion = await request(app)
+            .delete(`/api/events/${event._id}`)
+            .set('Authorization', `Bearer ${adminToken}`);
+
+        assert.equal(deletion.status, 200);
+
+        const response = await book(
+            event._id.toString(),
+            userToken,
+            { tickets: 2 }
+        );
+
+        assert.equal(response.status, 404);
+    });
+
+    it('should reject attempts to directly manipulate seat inventory', async () => {
+        const response = await request(app)
+            .put(`/api/events/${eventId}`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({
+                availableSeats: 999999,
+                bookedSeats: 0
+            });
+
+        assert.equal(response.status, 400);
+    });
+
+    it('should reject attempts to assign a booking to another user', async () => {
+        const response = await book(
+            eventId,
+            userToken,
+            {
+                tickets: 2,
+                user: new mongoose.Types.ObjectId().toString()
+            }
+        );
+
+        assert.equal(response.status, 400);
+    });
 });
